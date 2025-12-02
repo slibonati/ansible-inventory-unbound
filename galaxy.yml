@@ -1,0 +1,22 @@
+---
+namespace: slibonati
+name: unbound
+version: 1.0.0
+readme: README.md
+authors:
+  - stevelibonati@yahoo.com
+description: Ansible inventory plugin for Unbound DNS configuration
+license:
+  - MIT
+tags:
+  - inventory
+  - unbound
+  - dns
+  - dynamic
+repository: https://github.com/slibonati/ansible-inventory-unbound
+documentation: https://github.com/slibonati/ansible-inventory-unbound
+homepage: https://github.com/slibonati/ansible-inventory-unbound
+issues: https://github.com/slibonati/ansible-inventory-unbound/issues
+
+dependencies: {}
+
