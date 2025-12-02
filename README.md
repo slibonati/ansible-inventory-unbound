@@ -1,6 +1,8 @@
-# Ansible Collection: slibonati.unbound
+# Unbound Dynamic Inventory Plugin for Ansible
 
 An Ansible dynamic inventory plugin that extracts hosts from Unbound DNS configuration files. This plugin reads `local-data` A records from `unbound.conf` files and creates an Ansible inventory, allowing you to use all hosts defined in your Unbound DNS configuration as an inventory source.
+
+*Available as part of the `slibonati.unbound` Ansible collection.*
 
 ## Features
 
@@ -13,6 +15,8 @@ An Ansible dynamic inventory plugin that extracts hosts from Unbound DNS configu
 ## Installation
 
 ### From Ansible Galaxy
+
+Install from [Ansible Galaxy](https://galaxy.ansible.com/ui/repo/published/slibonati/unbound/):
 
 ```bash
 ansible-galaxy collection install slibonati.unbound
@@ -265,6 +269,7 @@ stevelibonati@yahoo.com
 
 ## Repository
 
+- **Ansible Galaxy**: https://galaxy.ansible.com/ui/repo/published/slibonati/unbound/
 - **GitHub**: https://github.com/slibonati/ansible-inventory-unbound
 - **Issues**: https://github.com/slibonati/ansible-inventory-unbound/issues
 
