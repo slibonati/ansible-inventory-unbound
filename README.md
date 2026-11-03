@@ -10,6 +10,7 @@ An Ansible dynamic inventory plugin that extracts hosts from Unbound DNS configu
 - Supports reading from local file or remote server via SSH
 - Automatically deduplicates hosts by IP (prefers FQDNs over short hostnames)
 - Sets `ansible_host` variable to the IP address from the DNS configuration
+- Supports excluding IP addresses, such as shared application virtual IPs
 - Works seamlessly with `ansible-playbook` and `ansible-inventory`
 
 ## Installation
@@ -91,6 +92,20 @@ unbound_conf_path: /etc/unbound/unbound.conf
 unbound_group: unbound_hosts
 ```
 
+### Exclude Service Addresses
+
+Use `unbound_exclude_ips` to keep shared service addresses out of a machine inventory:
+
+```yaml
+---
+plugin: slibonati.unbound.unbound_dynamic_inventory
+unbound_server: dns.example.com
+unbound_exclude_ips:
+  - "192.168.1.46"  # Shared reverse-proxy virtual IP
+```
+
+All A records pointing to an excluded IP are filtered before deduplication, so another alias cannot replace the excluded entry. The default is an empty list, which preserves the existing behavior.
+
 ## Plugin Options
 
 | Option | Required | Default | Description |
@@ -103,6 +118,7 @@ unbound_group: unbound_hosts
 | `unbound_ssh_port` | No | `22` | SSH port for remote access |
 | `unbound_use_sudo` | No | `true` | Use sudo to read the config file |
 | `unbound_group` | No | - | Group name to add all hosts to (if not specified, hosts are added to ungrouped) |
+| `unbound_exclude_ips` | No | `[]` | List of IP address strings to exclude, including all their aliases |
 
 ## Testing
 
@@ -114,7 +130,7 @@ ansible-galaxy collection list | grep slibonati
 
 Expected output:
 ```
-slibonati.unbound          1.0.0
+slibonati.unbound          1.0.1
 ```
 
 ### Check Plugin Availability
@@ -247,8 +263,9 @@ For remote access, ensure the SSH user has appropriate permissions or use `unbou
 
 1. The plugin reads the Unbound configuration file (either locally or via SSH)
 2. It extracts all `local-data` A records using regex pattern matching
-3. It deduplicates hosts by IP address, preferring FQDNs over short hostnames
-4. It creates Ansible inventory entries with the hostname and sets `ansible_host` to the IP address
+3. It filters out records pointing to any address in `unbound_exclude_ips`
+4. It deduplicates hosts by IP address, preferring FQDNs over short hostnames
+5. It creates Ansible inventory entries with the hostname and sets `ansible_host` to the IP address
 
 ## Unbound Configuration Format
 

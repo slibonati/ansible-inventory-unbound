@@ -65,6 +65,12 @@ options:
         description: Group name to add all hosts to (optional, if not specified hosts are added to ungrouped)
         required: false
         type: str
+    unbound_exclude_ips:
+        description: IP addresses to exclude, including every DNS name pointing to those addresses.
+        required: false
+        type: list
+        elements: str
+        default: []
 author:
     - stevelibonati@yahoo.com
 '''
@@ -201,6 +207,10 @@ class InventoryModule(BaseInventoryPlugin):
         ssh_port = config.get('unbound_ssh_port', 22)
         use_sudo = config.get('unbound_use_sudo', True)
         group_name = config.get('unbound_group')
+        exclude_ips = config.get('unbound_exclude_ips', [])
+        if not isinstance(exclude_ips, list) or any(not isinstance(ip, str) for ip in exclude_ips):
+            raise AnsibleParserError('unbound: unbound_exclude_ips must be a list of IP address strings')
+        exclude_ips = set(exclude_ips)
         
         # Read configuration from remote server or local file
         if server:
@@ -228,6 +238,8 @@ class InventoryModule(BaseInventoryPlugin):
         for match in matches:
             hostname = match[0].rstrip('.')  # Remove trailing dot
             ip = match[1]
+            if ip in exclude_ips:
+                continue
             host_entries.append({'hostname': hostname, 'ip': ip})
         
         # Deduplicate by IP (prefer FQDNs - sort reverse so FQDNs come first)
